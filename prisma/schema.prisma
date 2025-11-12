@@ -1,0 +1,68 @@
+generator client {
+  provider = "prisma-client-js"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Protocol {
+  id          String          @id @default(uuid())
+  protocolsId String
+  title       String
+  pageCount   Int
+  pages       Page[]
+  labels      ProtocolLabel[]
+}
+
+model Page {
+  id         String   @id @default(uuid())
+  imageUrl   String
+  html       String
+  pageNumber Int
+  protocolId String
+  protocol   Protocol @relation(fields: [protocolId], references: [id])
+  images     Image[]
+  Table      Table[]
+}
+
+model Image {
+  id           String   @id @default(uuid())
+  selfRef      String
+  contentLayer String
+  label        String
+  pageNumber   Int
+  bbox         String   // JSON string containing bbox coordinates
+  imageUrl     String
+  mimetype     String
+  dpi          Int
+  width        Int
+  height       Int
+  pageId       String
+  page         Page     @relation(fields: [pageId], references: [id])
+}
+
+model Table {
+  id           String   @id @default(uuid())
+  selfRef      String
+  contentLayer String
+  label        String
+  pageNumber   Int
+  bbox         String   // JSON string containing bbox coordinates
+  numRows      Int
+  numCols      Int
+  html         String
+  pageId       String
+  page         Page     @relation(fields: [pageId], references: [id])
+}
+
+model ProtocolLabel {
+  id         String   @id @default(uuid())
+  name       String
+  color      String?
+  protocolId String
+  protocol   Protocol @relation(fields: [protocolId], references: [id], onDelete: Cascade)
+  createdAt  DateTime @default(now())
+}
